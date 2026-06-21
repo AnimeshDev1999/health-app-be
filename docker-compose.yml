@@ -1,0 +1,38 @@
+# Spins up MongoDB (required by the assignment) and the API service.
+# The web/mobile clients live in their own repos and are not included here.
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:6
+    restart: always
+    ports:
+      - '27017:27017'
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongo-data:/data/db
+
+  api:
+    build: .
+    restart: always
+    ports:
+      - '5000:5000'
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      CLIENT_URL: http://localhost:5173,http://localhost:8081
+      MONGO_URI: mongodb://root:password@mongo:27017/healthtrack?authSource=admin
+      # IMPORTANT: replace these with strong secrets (e.g. `openssl rand -hex 32`)
+      JWT_ACCESS_SECRET: change-me-access-secret
+      JWT_REFRESH_SECRET: change-me-refresh-secret
+      ACCESS_TOKEN_EXPIRY: 15m
+      REFRESH_TOKEN_EXPIRY: 7d
+      COOKIE_SECURE: 'false'
+      COOKIE_SAMESITE: lax
+    depends_on:
+      - mongo
+
+volumes:
+  mongo-data:
