@@ -50,6 +50,10 @@ const userSchema = new Schema<IUser>(
 
 userSchema.set('toJSON', {
   versionKey: false,
+  // Keep empty subdocuments (e.g. a brand-new user's `profile: {}`) in the JSON.
+  // Mongoose's default `minimize: true` drops them, which made `user.profile`
+  // arrive as `undefined` on the client and crashed the Profile screen.
+  minimize: false,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   transform: (_doc: unknown, ret: any) => {
     ret.id = ret._id;
